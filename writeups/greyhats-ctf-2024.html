@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreyHats CTF 2024 | Isaac</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top"><div class="titlebar"><span>isaac@linux:~/writeups</span><span class="window-controls" aria-hidden="true"><i class="minimize"></i><i class="maximize"></i><i class="close"></i></span></div><div class="wrap bar">
+<a class="brand" href="../index.html">Isaac</a>
+<nav aria-label="Portfolio"><a href="index.html">Back to writeups</a></nav>
+</div></header>
+<main id="main" class="wrap">
+<article>
+  <p class="meta"><time datetime="2024-11-02">2 November 2024</time> / CTF</p>
+  <h1>GreyHats CTF 2024</h1>
+  <p>I participated in the GreyHats CTF 2024 along side a group of my friends. I mange to solve two challenges, All About Timing and Baby web.</p>
+  <h2>All About Timing.</h2>
+  <p>The All About Timing Challenge is a simple CTF challenge that requires us to guess what is the randomly generated number to get the flag.</p>
+  <p>Opening the code provided, we can see the code utilise to create this challenge. Analysing the code, we can quickly summarise that the program does the following:</p>
+  <ol>
+    <li>Create a seed using the computer time</li>
+    <li>Take in the users input</li>
+    <li>Generate a number</li>
+    <li>Perform a comparison between the users input and code generated number. If it matches, the flag is printed out, else a error message is printed out.</li>
+  </ol>
+  <figure>
+    <img src="../assets/greyhats-ctf-2024/timing-challenge.png" alt="Python challenge source showing the system-clock seed and number prompt" width="1317" height="400" loading="lazy">
+    <figcaption>The All About Timing challenge uses the system clock to seed its random number generator.</figcaption>
+  </figure>
+  <p>On first glance of the code, it may seems that the number that is generated is indeed random. But the number may not be so random after all. Take a look at the <code>random.seed</code> function.</p>
+  <p>When generating a random number using python rand.int, it will utilise the python seed value to do so. By default, the seed value will be based on the system time, which is the same as shown in the code given. However, there is a particular behaviour in which if we have the same seed value, the value that is generated will be the same.</p>
+  <p>For example take a look at the below code snippet.</p>
+  <pre><code>import random
+random.seed(9)
+print(random.random())
+random.seed(9)
+print(random.random())</code></pre>
+  <p>We specified the seed number as 9 and ran the random.random() function and it gives us the following output.</p>
+  <pre><code>0.46300735781502145
+0.46300735781502145</code></pre>
+  <h3>How I solved it</h3>
+  <p>This challenge as the name suggests is all about the timing. Both scripts had to be executed at the same time and it required multiple tries. However, I was eventually able to time it right and retrieve the flag.</p>
+  <figure>
+    <img src="../assets/greyhats-ctf-2024/timing-computer.png" alt="Photo of my laptop showing two terminal windows during All About Timing" width="782" height="441" loading="lazy">
+    <figcaption>My laptop during the All About Timing challenge.</figcaption>
+  </figure>
+  <h2>Baby Web</h2>
+  <p>The baby web challenge requires us to locate the relevant cookie to get the administrator rights to retrieve the cookie.</p>
+  <p>The Website given primarily consist of two pages, a Baby Web page and a Admin Page</p>
+  <figure>
+    <img src="../assets/greyhats-ctf-2024/baby-web-home.png" alt="Baby Web homepage with a Request for Admin Access button" width="1519" height="832" loading="lazy">
+    <figcaption>The Baby Web homepage.</figcaption>
+  </figure>
+  <p>Clicking on Request for Admin Access, it opens a guest pop-up page that prompts us to enter a username and email.</p>
+  <figure>
+    <img src="../assets/greyhats-ctf-2024/baby-web-guest-form.png" alt="Guest dialog with username and email fields" width="742" height="607" loading="lazy">
+    <figcaption>Requesting admin access opens a guest registration form.</figcaption>
+  </figure>
+  <p>When entering the username and email, we were rickrolled. This was obviously not the solution.</p>
+  <figure>
+    <img src="../assets/greyhats-ctf-2024/baby-web-guest-video.png" alt="Guest dialog showing an embedded Rick Astley video" width="745" height="735" loading="lazy">
+    <figcaption>Submitting the form plays an unexpected video.</figcaption>
+  </figure>
+  <p>Thus, I try to inspect the HTTP traffic using burpsuite.  When accessing the admin webpage, I noticed that there was a session cookie.</p>
+  <p>At first, I attempted to encode the {“is_admin”:true} and use it as the new cookie. Unsurprisingly, this did not work.</p>
+  <h3>How I solved it</h3>
+  <p>I found that Flask signs its session cookies. The challenge exposed its signing secret. Once I got past the session check, I looked through the page source and spotted a hidden admin control. That control led me to the flag.</p>
+  <p class="back"><a href="index.html">Back to Writeups</a> · <a href="../blog/index.html">Back to Blog</a></p>
+</article>
+</main>
+<footer class="wrap"><a href="#top">Back to top</a></footer>
+</body>
+</html>
